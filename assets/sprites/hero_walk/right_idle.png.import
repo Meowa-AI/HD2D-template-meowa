@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cgvrsfaegi3xn"
-path="res://.godot/imported/se.png-2d2215d713fdf71f5d7dd673f27e47af.ctex"
+uid="uid://d35gghpyfx7uh"
+path="res://.godot/imported/right_idle.png-fcab57cd59b03061acb971d81445a26a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/hero_walk/se.png"
-dest_files=["res://.godot/imported/se.png-2d2215d713fdf71f5d7dd673f27e47af.ctex"]
+source_file="res://assets/sprites/hero_walk/right_idle.png"
+dest_files=["res://.godot/imported/right_idle.png-fcab57cd59b03061acb971d81445a26a.ctex"]
 
 [params]
 

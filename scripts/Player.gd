@@ -1,7 +1,7 @@
 extends CharacterBody3D
-## Field player. Moves on the ground plane as an 8-direction animated billboard:
-## the facing sheet is picked from the movement angle and a 6-frame walk cycle
-## plays while moving (idle = first frame). Lit so it catches the scene light.
+## Field player. Moves on the ground plane as an 8-direction animated billboard.
+## Four directions each have 3x3 idle and run sheets with 8 frames. Diagonal
+## movement falls back to the matching left/right side sheet.
 
 const SPEED := 8.0
 const ACCEL := 18.0
@@ -9,20 +9,34 @@ const MAX_STEP := 1.7   # max walkable height change per step; steeper = blocked
 
 const TieredTerrain := preload("res://scripts/TieredTerrain.gd")
 
-const FRAME := 128          # walk-sheet frame size (px)
-const FRAMES := 6           # frames per walk sheet (768 / 128)
+const FRAME := 128          # each sheet is a 3x3 grid of 128 px cells
+const GRID_COLUMNS := 3
+const FRAMES := 8           # first 8 cells are frames; the ninth cell is empty
 const WORLD_H := 2.4        # on-screen height in world units
-const WALK_FPS := 9.0
+const RUN_FPS := 9.0
+const IDLE_FPS := 6.0
 
 # Movement-angle sectors → facing key. Index = round(atan2(vx, vz) / 45deg).
 const DIR_KEYS := ["s", "se", "e", "ne", "n", "nw", "w", "sw"]
+const SHEET_BY_DIR := {
+	"s": "font",
+	"se": "right",
+	"e": "right",
+	"ne": "right",
+	"n": "back",
+	"nw": "left",
+	"w": "left",
+	"sw": "left",
+}
+const SHEET_KEYS := ["font", "back", "left", "right"]
 
 var sprite_path := "res://assets/sprites/hero.png"  # kept for compatibility (unused)
 var _sprite: Sprite3D
 var _sheets := {}
 var _dir := "s"
 var _frame := 0
-var _walk_t := 0.0
+var _anim_t := 0.0
+var _was_moving := false
 var is_moving := false
 var moved_this_frame := 0.0
 var facing := 1.0
@@ -36,10 +50,12 @@ func _ready() -> void:
 	col.position.y = 0.7
 	add_child(col)
 
-	for k in DIR_KEYS:
-		var p := "res://assets/sprites/hero_walk/%s.png" % k
-		if ResourceLoader.exists(p):
-			_sheets[k] = load(p)
+	for k in SHEET_KEYS:
+		for suffix in ["", "_idle"]:
+			var sheet_key: String = k + suffix
+			var p := "res://assets/sprites/hero_walk/%s.png" % sheet_key
+			if ResourceLoader.exists(p):
+				_sheets[sheet_key] = load(p)
 
 	_sprite = Sprite3D.new()
 	_sprite.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
@@ -52,8 +68,8 @@ func _ready() -> void:
 	_sprite.region_rect = Rect2(0, 0, FRAME, FRAME)
 	_sprite.pixel_size = WORLD_H / float(FRAME)
 	_sprite.position.y = WORLD_H * 0.5 - WORLD_H * 0.04
-	if _sheets.has("s"):
-		_sprite.texture = _sheets["s"]
+	if _sheets.has("font_idle"):
+		_sprite.texture = _sheets["font_idle"]
 	add_child(_sprite)
 
 	add_child(HD2D.blob_shadow(0.55, 0.45))
@@ -90,12 +106,15 @@ func _physics_process(delta: float) -> void:
 	_animate(delta)
 
 func _animate(delta: float) -> void:
-	if is_moving:
-		_walk_t += delta * WALK_FPS
-		_frame = int(_walk_t) % FRAMES
+	if is_moving != _was_moving:
+		_anim_t = 0.0
 	else:
-		_walk_t = 0.0
-		_frame = 0
-	if _sheets.has(_dir) and _sprite.texture != _sheets[_dir]:
-		_sprite.texture = _sheets[_dir]
-	_sprite.region_rect = Rect2(_frame * FRAME, 0, FRAME, FRAME)
+		_anim_t += delta * (RUN_FPS if is_moving else IDLE_FPS)
+	_was_moving = is_moving
+	_frame = int(_anim_t) % FRAMES
+	var sheet_key: String = SHEET_BY_DIR[_dir] + ("" if is_moving else "_idle")
+	if _sheets.has(sheet_key) and _sprite.texture != _sheets[sheet_key]:
+		_sprite.texture = _sheets[sheet_key]
+	var frame_column := _frame % GRID_COLUMNS
+	var frame_row := floori(float(_frame) / float(GRID_COLUMNS))
+	_sprite.region_rect = Rect2(frame_column * FRAME, frame_row * FRAME, FRAME, FRAME)

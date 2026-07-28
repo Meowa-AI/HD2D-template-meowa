@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c4kei6qm5t2he"
-path="res://.godot/imported/sw.png-f7acbc6c15149d2206db384c5607c440.ctex"
+uid="uid://d2yyslq1yfeaf"
+path="res://.godot/imported/font_idle.png-c981b87f07c4b0dd213bd5aae29539a3.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/hero_walk/sw.png"
-dest_files=["res://.godot/imported/sw.png-f7acbc6c15149d2206db384c5607c440.ctex"]
+source_file="res://assets/sprites/hero_walk/font_idle.png"
+dest_files=["res://.godot/imported/font_idle.png-c981b87f07c4b0dd213bd5aae29539a3.ctex"]
 
 [params]
 

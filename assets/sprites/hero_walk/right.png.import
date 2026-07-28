@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://pujsfyyveaja"
-path="res://.godot/imported/ne.png-df539926aab75f7d80ccbd92cc02264a.ctex"
+uid="uid://dj44w5x5r15gd"
+path="res://.godot/imported/right.png-a6a442ab54a98505a961a39b945a4a55.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/hero_walk/ne.png"
-dest_files=["res://.godot/imported/ne.png-df539926aab75f7d80ccbd92cc02264a.ctex"]
+source_file="res://assets/sprites/hero_walk/right.png"
+dest_files=["res://.godot/imported/right.png-a6a442ab54a98505a961a39b945a4a55.ctex"]
 
 [params]
 
